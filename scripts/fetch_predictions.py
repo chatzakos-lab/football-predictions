@@ -133,7 +133,13 @@ def candidate_score(prob, odd, form_signal):
     return confidence, edge, ranking
 
 
-def make_candidates(fixture, pred_data, odds_data):
+def make_candidates(fixture, pred_data, odds_data, diagnostics=None):
+    """Build qualifying picks and optionally record why market candidates fail."""
+    if diagnostics is None:
+        diagnostics = {}
+
+    def count(reason):
+        diagnostics[reason] = diagnostics.get(reason, 0) + 1
     predictions = pred_data.get("predictions") or {}
     percent = predictions.get("percent") or {}
     home_p = probability(percent.get("home"))
@@ -155,15 +161,24 @@ def make_candidates(fixture, pred_data, odds_data):
     # prediction fields are goal-line strings, not expected-goal means.
     expected = estimate_expected_goals(pred_data)
     over_odds = get_best_odds(odds_data, "over15")
+    if not expected:
+        count("over15_missing_expected_goals")
+    if not over_odds:
+        count("over15_missing_odds")
     if expected and over_odds:
         over_probability = poisson_over_15(expected["home"], expected["away"])
-        if over_probability is not None:
+        if over_probability is None:
+            count("over15_probability_unavailable")
+        elif over_probability < MIN_PROBABILITY:
+            count("over15_below_probability_threshold")
+        elif not MIN_ODDS <= over_odds["odd"] <= MAX_ODDS:
+            count("over15_odds_out_of_range")
+        else:
+            count("over15_qualified")
             confidence, edge, ranking = candidate_score(
                 over_probability, over_odds["odd"], combined_form
             )
-            if (over_probability >= MIN_PROBABILITY and
-                    MIN_ODDS <= over_odds["odd"] <= MAX_ODDS):
-                candidates.append({
+            candidates.append({
                     "fixture_id": fixture_id, "date": kickoff, "league": league,
                     "home_team": home_name, "away_team": away_name,
                     "market": "Over 1.5 Goals", "selection": "Over 1.5",
@@ -178,21 +193,30 @@ def make_candidates(fixture, pred_data, odds_data):
                 })
 
     # Score each of the three Double Chance selections independently.
-    if None not in (home_p, draw_p, away_p):
+    if None in (home_p, draw_p, away_p):
+        count("double_chance_missing_1x2_probabilities")
+    else:
         dc_probabilities = {
             "1X": home_p + draw_p,
             "X2": draw_p + away_p,
             "12": home_p + away_p,
         }
         dc_odds = get_best_odds(odds_data, "double_chance")
+        if not dc_odds:
+            count("double_chance_missing_odds")
         for selection, odd_data in dc_odds.items():
             dc_probability = min(1.0, dc_probabilities[selection])
             confidence, edge, ranking = candidate_score(
                 dc_probability, odd_data["odd"], combined_form
             )
-            if (dc_probability >= MIN_PROBABILITY and
-                    MIN_ODDS <= odd_data["odd"] <= MAX_ODDS):
-                candidates.append({
+            if dc_probability < MIN_PROBABILITY:
+                count("double_chance_below_probability_threshold")
+                continue
+            if not MIN_ODDS <= odd_data["odd"] <= MAX_ODDS:
+                count("double_chance_odds_out_of_range")
+                continue
+            count("double_chance_qualified")
+            candidates.append({
                     "fixture_id": fixture_id, "date": kickoff, "league": league,
                     "home_team": home_name, "away_team": away_name,
                     "market": "Double Chance", "selection": selection,
@@ -228,7 +252,7 @@ def format_message(date_str, picks):
             "",
         ])
     lines.extend([
-        f"🔢 <b>Συνολική απόδοση δεκάδας: {total:.2f}</b>",
+        f"🔢 <b>Συνολική απόδοση {len(picks)} επιλογών: {total:.2f}</b>",
         "<i>Οι πιθανότητες είναι εκτιμήσεις μοντέλου, όχι εγγυήσεις. Οι αποδόσεις αφορούν μόνο τους bookmakers που επιστρέφει το API και μπορεί να αλλάξουν.</i>",
     ])
     return "\n".join(lines)
@@ -268,6 +292,7 @@ def main():
 
     all_candidates = []
     analyzed = 0
+    diagnostics = {}
     for fixture in fixtures:
         fixture_id = fixture.get("fixture", {}).get("id")
         if not fixture_id:
@@ -275,9 +300,13 @@ def main():
         pred = api_get("predictions", {"fixture": fixture_id})
         odds = api_get("odds", {"fixture": fixture_id})
         analyzed += 1
+        if not pred:
+            diagnostics["fixtures_missing_prediction_data"] = diagnostics.get("fixtures_missing_prediction_data", 0) + 1
+        if not odds:
+            diagnostics["fixtures_missing_odds_data"] = diagnostics.get("fixtures_missing_odds_data", 0) + 1
         if not pred or not odds:
             continue
-        all_candidates.extend(make_candidates(fixture, pred[0], odds))
+        all_candidates.extend(make_candidates(fixture, pred[0], odds, diagnostics))
 
     # One selection per match; no forced quota between the two markets.
     best_per_fixture = {}
@@ -297,6 +326,9 @@ def main():
             "Double Chance: API-Football 1X2 percentages; recent form as a modest ranking signal"
         ),
         "analyzed_fixtures": analyzed,
+        "shortlisted_fixtures": len(fixtures),
+        "available_future_fixtures": len(future_fixtures),
+        "selection_diagnostics": diagnostics,
         "matches": picks,
     }
     data_dir = Path(__file__).resolve().parent.parent / "data"
@@ -311,20 +343,21 @@ def main():
         print("DRY RUN: Telegram sending is disabled.")
         print(f"Analyzed fixtures: {analyzed}")
         print(f"Qualifying picks: {len(picks)}")
+        print(f"Selection diagnostics: {json.dumps(diagnostics, ensure_ascii=False, sort_keys=True)}")
         if picks:
             print(format_message(date_str, picks))
         else:
             print("No qualifying picks; no artificial selections were added.")
     elif picks:
         sent = send_telegram(format_message(date_str, picks))
-        print(f"Saved {len(picks)} picks from {analyzed} analyzed fixtures. Telegram sent: {sent}")
+        print(f"Saved {len(picks)} picks from {analyzed} analyzed fixtures. Diagnostics: {json.dumps(diagnostics, ensure_ascii=False, sort_keys=True)}. Telegram sent: {sent}")
     else:
         sent = send_telegram(
             f"⚽ <b>FOOTBALL DAILY TIPS — {safe_text(date_str)}</b>\n"
             f"Δεν βρέθηκαν κατάλληλες επιλογές από {analyzed} αναλυμένους αγώνες. "
             "Δεν συμπληρώνουμε τεχνητά τη δεκάδα."
         )
-        print(f"No qualifying picks. Analyzed {analyzed} fixtures. Telegram sent: {sent}")
+        print(f"No qualifying picks. Analyzed {analyzed} fixtures. Diagnostics: {json.dumps(diagnostics, ensure_ascii=False, sort_keys=True)}. Telegram sent: {sent}")
 
 
 if __name__ == "__main__":
