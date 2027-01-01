@@ -15,6 +15,116 @@ MAX_ODDS = 2.50
 MAX_FIXTURES_TO_ANALYZE = 20
 
 
+
+# Competition tiers are intentionally based on fixture metadata already returned
+# by the daily fixtures request. No extra API calls or hard-coded league IDs.
+TOP_COMPETITIONS = (
+    "uefa champions league", "uefa europa league", "uefa conference league",
+    "premier league", "la liga", "laliga", "serie a", "bundesliga", "ligue 1",
+    "eredivisie", "primeira liga",
+)
+SECOND_TIER_COMPETITIONS = (
+    "championship", "segunda division", "2. bundesliga", "serie b",
+    "ligue 2", "segunda liga", "super league 1", "scottish premiership",
+    "super lig", "pro league",
+)
+
+
+def competition_priority(fixture):
+    """Return a modest competition-priority tier from API fixture metadata."""
+    league = fixture.get("league") or {}
+    name = str(league.get("name") or "").strip().lower()
+    country = str(league.get("country") or "").strip().lower()
+    if any(token in name for token in TOP_COMPETITIONS):
+        return 3
+    if any(token in name for token in SECOND_TIER_COMPETITIONS):
+        return 2
+    # Other first divisions from well-covered European football countries
+    # receive a middle tier, while all remaining competitions stay eligible.
+    if country in {
+        "england", "spain", "italy", "germany", "france", "netherlands",
+        "portugal", "greece", "scotland", "turkey", "belgium", "austria",
+        "switzerland", "denmark", "sweden", "norway",
+    }:
+        return 2
+    return 1
+
+
+def _fixture_datetime(fixture):
+    value = (fixture.get("fixture") or {}).get("date") or ""
+    try:
+        parsed = datetime.fromisoformat(value.replace("Z", "+00:00"))
+        return parsed if parsed.tzinfo else parsed.replace(tzinfo=ATHENS)
+    except (TypeError, ValueError):
+        return datetime.max.replace(tzinfo=ATHENS)
+
+
+def select_fixtures(fixtures, limit=MAX_FIXTURES_TO_ANALYZE):
+    """Choose a balanced daily shortlist using only fields in the fixtures response.
+
+    The greedy ranking favours stronger competitions, then rewards league and
+    kickoff-window diversity. It initially limits each league to three matches;
+    if that would leave the shortlist short, it fills from the remaining pool.
+    """
+    if limit <= 0 or not fixtures:
+        return []
+
+    remaining = list(fixtures)
+    selected = []
+    league_counts = {}
+    window_counts = {}
+    league_cap = 3
+
+    def league_key(fixture):
+        league = fixture.get("league") or {}
+        return (
+            str(league.get("country") or "Unknown").strip().lower(),
+            str(league.get("name") or "Unknown").strip().lower(),
+        )
+
+    def window_key(fixture):
+        hour = _fixture_datetime(fixture).astimezone(ATHENS).hour
+        return hour // 4  # six four-hour kick-off windows
+
+    def rank(fixture):
+        key = league_key(fixture)
+        window = window_key(fixture)
+        tier = competition_priority(fixture)
+        # Diversity bonuses prevent a single busy league or kick-off period
+        # from crowding out the rest of the day's schedule.
+        league_bonus = 3.0 if league_counts.get(key, 0) == 0 else -1.5 * league_counts.get(key, 0)
+        window_bonus = 2.0 if window_counts.get(window, 0) == 0 else -0.5 * window_counts.get(window, 0)
+        kickoff = _fixture_datetime(fixture)
+        fixture_id = (fixture.get("fixture") or {}).get("id") or 0
+        return (tier * 10 + league_bonus + window_bonus, -kickoff.timestamp() if kickoff != datetime.max.replace(tzinfo=ATHENS) else 0, -int(fixture_id))
+
+    # First pass: cap each competition at three to encourage variety.
+    while remaining and len(selected) < limit:
+        eligible = [f for f in remaining if league_counts.get(league_key(f), 0) < league_cap]
+        if not eligible:
+            break
+        chosen = max(eligible, key=rank)
+        remaining.remove(chosen)
+        selected.append(chosen)
+        key = league_key(chosen)
+        window = window_key(chosen)
+        league_counts[key] = league_counts.get(key, 0) + 1
+        window_counts[window] = window_counts.get(window, 0) + 1
+
+    # Second pass: if the slate is concentrated in fewer leagues, still use
+    # the full analysis capacity rather than silently analysing fewer matches.
+    while remaining and len(selected) < limit:
+        chosen = max(remaining, key=rank)
+        remaining.remove(chosen)
+        selected.append(chosen)
+        key = league_key(chosen)
+        window = window_key(chosen)
+        league_counts[key] = league_counts.get(key, 0) + 1
+        window_counts[window] = window_counts.get(window, 0) + 1
+
+    return sorted(selected, key=_fixture_datetime)
+
+
 def candidate_score(prob, odd, form_signal):
     implied = 1 / odd
     edge = prob - implied
@@ -145,9 +255,16 @@ def main():
             continue
         if kickoff > now:
             future_fixtures.append(fixture)
-    fixtures = future_fixtures
-    fixtures.sort(key=lambda f: f.get("fixture", {}).get("date", ""))
-    fixtures = fixtures[:MAX_FIXTURES_TO_ANALYZE]
+    fixtures = select_fixtures(future_fixtures, MAX_FIXTURES_TO_ANALYZE)
+    print(
+        "Fixture shortlist: "
+        + ", ".join(
+            f"{(f.get('league') or {}).get('name', 'Unknown')} — "
+            f"{(f.get('teams') or {}).get('home', {}).get('name', '?')} vs "
+            f"{(f.get('teams') or {}).get('away', {}).get('name', '?')}"
+            for f in fixtures
+        )
+    )
 
     all_candidates = []
     analyzed = 0
