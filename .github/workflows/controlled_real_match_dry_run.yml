@@ -1,0 +1,34 @@
+name: Controlled Real Match Dry Run
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  dry-run:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout prediction branch
+        uses: actions/checkout@v4
+        with:
+          ref: bot/over15-double-chance
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Install dependency
+        run: python -m pip install requests
+      - name: Run real fixture analysis without Telegram
+        env:
+          API_FOOTBALL_KEY: ${{ secrets.API_FOOTBALL_KEY }}
+          BOT_DRY_RUN: "1"
+        run: python scripts/fetch_predictions.py
+      - name: Upload generated picks for review
+        uses: actions/upload-artifact@v4
+        with:
+          name: real-match-dry-run
+          path: data/*.json
+          if-no-files-found: error
+          retention-days: 7
