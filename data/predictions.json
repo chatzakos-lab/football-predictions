@@ -1,127 +1,86 @@
 {
-    "date": "2027-01-01",
-    "matches": [
-        {
-            "fixture_id": 1593733,
-            "date": "2027-01-01T04:00:00+00:00",
-            "league": "A-League",
-            "home_team": "Auckland",
-            "home_logo": "https://media.api-sports.io/football/teams/24608.png",
-            "away_team": "Adelaide United",
-            "away_logo": "https://media.api-sports.io/football/teams/948.png",
-            "prediction_1x2": "Win or draw",
-            "short_tip": "1X",
-            "percent_home": "45%",
-            "percent_draw": "45%",
-            "percent_away": "10%",
-            "prediction_gg": "GG",
-            "prediction_ou": "Over 2.5",
-            "advice": "Double chance : Auckland or draw",
-            "odds": {
-                "home": "2.15",
-                "draw": "3.60",
-                "away": "2.90"
-            },
-            "status": "Finished",
-            "home_goals": 1,
-            "away_goals": 2,
-            "correct_1x2": false
-        },
-        {
-            "fixture_id": 1667380,
-            "date": "2027-01-01T04:45:00+00:00",
-            "league": "Emperor Cup",
-            "home_team": "Kashima",
-            "home_logo": "https://media.api-sports.io/football/teams/290.png",
-            "away_team": "Gamba Osaka",
-            "away_logo": "https://media.api-sports.io/football/teams/293.png",
-            "prediction_1x2": "Win or draw",
-            "short_tip": "1X",
-            "percent_home": "45%",
-            "percent_draw": "45%",
-            "percent_away": "10%",
-            "prediction_gg": "GG",
-            "prediction_ou": "Over 2.5",
-            "advice": "Double chance : Kashima or draw",
-            "odds": {
-                "home": "2.10",
-                "draw": "3.10",
-                "away": "3.00"
-            },
-            "status": "Finished",
-            "home_goals": 0,
-            "away_goals": 0,
-            "correct_1x2": true
-        },
-        {
-            "fixture_id": 1632148,
-            "date": "2027-01-01T06:00:00+00:00",
-            "league": "A-League Women",
-            "home_team": "Newcastle Jets FC W",
-            "home_logo": "https://media.api-sports.io/football/teams/1975.png",
-            "away_team": "Wellington Phoenix W",
-            "away_logo": "https://media.api-sports.io/football/teams/17905.png",
-            "prediction_1x2": "Win or draw",
-            "short_tip": "X2",
-            "percent_home": "10%",
-            "percent_draw": "45%",
-            "percent_away": "45%",
-            "prediction_gg": "GG",
-            "prediction_ou": "Over 2.5",
-            "advice": "Combo Double chance : draw or Wellington Phoenix W and -3.5 goals",
-            "odds": null,
-            "status": "Finished",
-            "home_goals": 1,
-            "away_goals": 2,
-            "correct_1x2": true
-        },
-        {
-            "fixture_id": 1607377,
-            "date": "2027-01-01T07:00:00+00:00",
-            "league": "Premier League",
-            "home_team": "North District",
-            "home_logo": "https://media.api-sports.io/football/teams/6401.png",
-            "away_team": "Eastern",
-            "away_logo": "https://media.api-sports.io/football/teams/4451.png",
-            "prediction_1x2": "Win or draw",
-            "short_tip": "1X",
-            "percent_home": "35%",
-            "percent_draw": "35%",
-            "percent_away": "30%",
-            "prediction_gg": "GG",
-            "prediction_ou": "Over 2.5",
-            "advice": "Double chance : North District or draw",
-            "odds": {
-                "home": "1.75",
-                "draw": "3.75",
-                "away": "3.60"
-            },
-            "status": "Finished",
-            "home_goals": 1,
-            "away_goals": 0,
-            "correct_1x2": true
-        },
-        {
-            "fixture_id": 1593734,
-            "date": "2027-01-01T08:00:00+00:00",
-            "league": "A-League",
-            "home_team": "Western Sydney Wanderers",
-            "home_logo": "https://media.api-sports.io/football/teams/939.png",
-            "away_team": "Macarthur",
-            "away_logo": "https://media.api-sports.io/football/teams/15550.png",
-            "prediction_1x2": "Win or draw",
-            "short_tip": "1X",
-            "percent_home": "45%",
-            "percent_draw": "45%",
-            "percent_away": "10%",
-            "prediction_gg": "GG",
-            "prediction_ou": "Over 2.5",
-            "advice": "Double chance : Western Sydney Wanderers or draw",
-            "odds": null,
-            "status": "Finished",
-            "home_goals": 3,
-            "away_goals": 1,
-            "correct_1x2": true
-        }
-    ]
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T00:40:32.809772+02:00",
+  "analysis_method": "Over 1.5: Poisson estimate from API-Football last-five goals for/against; Double Chance: API-Football 1X2 percentages; recent form as a modest ranking signal",
+  "analyzed_fixtures": 20,
+  "matches": [
+    {
+      "fixture_id": 1607371,
+      "date": "2027-01-02T09:00:00+02:00",
+      "league": "Premier League",
+      "home_team": "Eastern District",
+      "away_team": "Warriors",
+      "market": "Double Chance",
+      "selection": "X2",
+      "odd": 1.24,
+      "bookmaker": "1xBet",
+      "estimated_probability": 0.9,
+      "implied_probability": 0.8065,
+      "value_edge": 0.0935,
+      "confidence_score": 0.8583,
+      "probabilities_1x2": {
+        "home": 0.1,
+        "draw": 0.45,
+        "away": 0.45
+      },
+      "form": {
+        "home": "recent form DWLWD",
+        "away": "recent form LWWWL"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    },
+    {
+      "fixture_id": 1640159,
+      "date": "2027-01-02T10:30:00+02:00",
+      "league": "Premier League",
+      "home_team": "Abahani",
+      "away_team": "Fortis",
+      "market": "Double Chance",
+      "selection": "X2",
+      "odd": 1.4,
+      "bookmaker": "Betfair",
+      "estimated_probability": 0.9,
+      "implied_probability": 0.7143,
+      "value_edge": 0.1857,
+      "confidence_score": 0.8546,
+      "probabilities_1x2": {
+        "home": 0.1,
+        "draw": 0.45,
+        "away": 0.45
+      },
+      "form": {
+        "home": "recent form LLWDL",
+        "away": "recent form LWWWD"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    },
+    {
+      "fixture_id": 1607372,
+      "date": "2027-01-02T12:00:00+02:00",
+      "league": "Premier League",
+      "home_team": "Kowloon City",
+      "away_team": "Shatin",
+      "market": "Double Chance",
+      "selection": "1X",
+      "odd": 1.49,
+      "bookmaker": "1xBet",
+      "estimated_probability": 0.7,
+      "implied_probability": 0.6711,
+      "value_edge": 0.0289,
+      "confidence_score": 0.6408,
+      "probabilities_1x2": {
+        "home": 0.35,
+        "draw": 0.35,
+        "away": 0.3
+      },
+      "form": {
+        "home": "recent form DDLLD",
+        "away": "recent form DLDLW"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    }
+  ]
 }

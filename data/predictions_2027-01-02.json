@@ -1,0 +1,86 @@
+{
+  "date": "2027-01-02",
+  "generated_at": "2027-01-02T00:40:32.809772+02:00",
+  "analysis_method": "Over 1.5: Poisson estimate from API-Football last-five goals for/against; Double Chance: API-Football 1X2 percentages; recent form as a modest ranking signal",
+  "analyzed_fixtures": 20,
+  "matches": [
+    {
+      "fixture_id": 1607371,
+      "date": "2027-01-02T09:00:00+02:00",
+      "league": "Premier League",
+      "home_team": "Eastern District",
+      "away_team": "Warriors",
+      "market": "Double Chance",
+      "selection": "X2",
+      "odd": 1.24,
+      "bookmaker": "1xBet",
+      "estimated_probability": 0.9,
+      "implied_probability": 0.8065,
+      "value_edge": 0.0935,
+      "confidence_score": 0.8583,
+      "probabilities_1x2": {
+        "home": 0.1,
+        "draw": 0.45,
+        "away": 0.45
+      },
+      "form": {
+        "home": "recent form DWLWD",
+        "away": "recent form LWWWL"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    },
+    {
+      "fixture_id": 1640159,
+      "date": "2027-01-02T10:30:00+02:00",
+      "league": "Premier League",
+      "home_team": "Abahani",
+      "away_team": "Fortis",
+      "market": "Double Chance",
+      "selection": "X2",
+      "odd": 1.4,
+      "bookmaker": "Betfair",
+      "estimated_probability": 0.9,
+      "implied_probability": 0.7143,
+      "value_edge": 0.1857,
+      "confidence_score": 0.8546,
+      "probabilities_1x2": {
+        "home": 0.1,
+        "draw": 0.45,
+        "away": 0.45
+      },
+      "form": {
+        "home": "recent form LLWDL",
+        "away": "recent form LWWWD"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    },
+    {
+      "fixture_id": 1607372,
+      "date": "2027-01-02T12:00:00+02:00",
+      "league": "Premier League",
+      "home_team": "Kowloon City",
+      "away_team": "Shatin",
+      "market": "Double Chance",
+      "selection": "1X",
+      "odd": 1.49,
+      "bookmaker": "1xBet",
+      "estimated_probability": 0.7,
+      "implied_probability": 0.6711,
+      "value_edge": 0.0289,
+      "confidence_score": 0.6408,
+      "probabilities_1x2": {
+        "home": 0.35,
+        "draw": 0.35,
+        "away": 0.3
+      },
+      "form": {
+        "home": "recent form DDLLD",
+        "away": "recent form DLDLW"
+      },
+      "status": "Pending",
+      "probability_method": "API-Football 1X2 percentages summed for Double Chance"
+    }
+  ]
+}
