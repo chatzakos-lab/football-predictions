@@ -9,13 +9,24 @@ ATHENS = ZoneInfo("Europe/Athens")
 # Daily budget planning: predictions <= 1 fixtures call + 20*(prediction + odds) = 41;
 # results <= 30 calls for the last three days. Total normal maximum: about 71.
 MAX_API_CALLS = 45
+# Keep a small reserve for an occasional manual run or another workflow.
+API_DAILY_RESERVE = 10
 _api_calls = 0
+_api_remaining = None
 
 
 def api_get(endpoint, params=None):
-    global _api_calls
+    global _api_calls, _api_remaining
     if _api_calls >= MAX_API_CALLS:
         print(f"API safety limit reached ({MAX_API_CALLS}) for this workflow.")
+        return []
+    # The API response header reports the quota remaining for the whole API key,
+    # so this guard also accounts for requests made by the other scheduled workflow.
+    if _api_remaining is not None and _api_remaining <= API_DAILY_RESERVE:
+        print(
+            f"Daily API reserve reached ({_api_remaining} requests remain; "
+            f"reserve is {API_DAILY_RESERVE}). Skipping further calls."
+        )
         return []
     key = os.getenv("API_FOOTBALL_KEY")
     if not key:
@@ -28,6 +39,14 @@ def api_get(endpoint, params=None):
             params=params or {},
             timeout=25,
         )
+        # Read this before raise_for_status so quota information is retained
+        # even when the API returns an HTTP error such as 429.
+        remaining = response.headers.get("x-ratelimit-requests-remaining")
+        if remaining is not None:
+            try:
+                _api_remaining = max(0, int(remaining))
+            except (TypeError, ValueError):
+                pass
         if response.status_code == 204:
             return []
         response.raise_for_status()
