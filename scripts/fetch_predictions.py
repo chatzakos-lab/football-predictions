@@ -314,7 +314,7 @@ def main():
         key = item["fixture_id"]
         if key not in best_per_fixture or item["_ranking"] > best_per_fixture[key]["_ranking"]:
             best_per_fixture[key] = item
-    picks = sorted(best_per_fixture.values(), key=lambda x: x["_ranking"], reverse=True)[:10]
+    picks = sorted(best_per_fixture.values(), key=lambda x: x["_ranking"], reverse=True)[:5]
     for pick in picks:
         pick.pop("_ranking", None)
 
@@ -355,7 +355,7 @@ def main():
         sent = send_telegram(
             f"⚽ <b>FOOTBALL DAILY TIPS — {safe_text(date_str)}</b>\n"
             f"Δεν βρέθηκαν κατάλληλες επιλογές από {analyzed} αναλυμένους αγώνες. "
-            "Δεν συμπληρώνουμε τεχνητά τη δεκάδα."
+            "Δεν συμπληρώνουμε τεχνητά την πεντάδα."
         )
         print(f"No qualifying picks. Analyzed {analyzed} fixtures. Diagnostics: {json.dumps(diagnostics, ensure_ascii=False, sort_keys=True)}. Telegram sent: {sent}")
 
